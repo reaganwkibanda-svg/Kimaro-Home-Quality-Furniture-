@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIMARO HOME QUALITY FURNITURE — Mattresses & Comfy Beds</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            syne: ['"Syne"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            plum: {
+              300: '#E9D5FF',
+              400: '#C084FC',
+              500: '#9333EA',
+              600: '#7E22CE',
+              900: '#3B0764',
+              950: '#160426',
+            },
+            crimson: {
+              300: '#FDA4AF',
+              400: '#FB7185',
+              500: '#E11D48',
+              600: '#BE123C',
+            },
+            champ: {
+              300: '#FDE68A',
+              400: '#F59E0B',
+              500: '#D97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --ease-spring: cubic-bezier(0.2, 1.38, 0.35, 1);
+      --ease-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+      --bg: #FAF5FF;
+      --surface: rgba(255, 255, 255, 0.8);
+      --ink: #19052B;
+      --border: rgba(147, 51, 234, 0.32);
+    }
+    html.dark {
+      --bg: #120320;
+      --surface: rgba(34, 8, 58, 0.76);
+      --ink: #FDF4FF;
+      --border: rgba(225, 29, 72, 0.42);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+    html, body { width: 100%; max-width: 100vw; overflow-x: clip; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      transition: background-color 0.45s var(--ease-fluid), color 0.45s var(--ease-fluid);
+    }
+    img, svg { display: block; max-width: 100%; }
+
+    /* Auto-transitioning transparent bedroom/linen background + scroll parallax */
+    #kh-bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .kh-bg-slide {
+      position: absolute;
+      inset: -8%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: translate3d(0, var(--kh-y, 0px), 0) scale(1.08);
+      transition: opacity 2s var(--ease-fluid), transform 0.22s linear;
+      filter: saturate(1.2) contrast(1.04);
+    }
+    .kh-bg-slide.active { opacity: 0.4; }
+    html.dark .kh-bg-slide.active { opacity: 0.46; }
+
+    #kh-bg-veil {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 22%, rgba(147,51,234,0.2), transparent 46%),
+        radial-gradient(circle at 84% 78%, rgba(225,29,72,0.18), transparent 48%),
+        linear-gradient(180deg, rgba(250,245,255,0.58) 0%, rgba(250,245,255,0.28) 50%, rgba(250,245,255,0.66) 100%);
+    }
+    html.dark #kh-bg-veil {
+      background:
+        radial-gradient(circle at 18% 22%, rgba(147,51,234,0.26), transparent 48%),
+        radial-gradient(circle at 84% 78%, rgba(225,29,72,0.22), transparent 50%),
+        linear-gradient(180deg, rgba(18,3,32,0.64) 0%, rgba(42,9,72,0.34) 50%, rgba(18,3,32,0.72) 100%);
+    }
+
+    .kh-glass {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--border);
+    }
+
+    .plum-red-text {
+      background: linear-gradient(110deg, #9333EA 0%, #E9D5FF 36%, #FB7185 66%, #FDE68A 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: khShift 5.5s linear infinite;
+    }
+    @keyframes khShift { to { background-position: 220% center; } }
+
+    #kh-scroll-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px; width: 0%;
+      z-index: 9800;
+      background: linear-gradient(90deg, #9333EA, #E11D48, #F59E0B);
+      box-shadow: 0 0 14px rgba(225, 29, 72, 0.85);
+    }
+
+    /* PRELOADER: Comfy Bedroom Opening + Window Beside It Opening & Zooming In (NO bar) */
+    #kh-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 45%, #3B0764 0%, #0E0218 85%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.8s ease, visibility 0.8s ease, transform 1.1s var(--ease-fluid);
+    }
+    #kh-preloader.zoom-out {
+      transform: scale(1.45);
+      opacity: 0;
+      pointer-events: none;
+    }
+    #kh-preloader.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .room-door {
+      transition: transform 1.2s var(--ease-fluid);
+      transform-origin: var(--r-origin, left);
+    }
+    .win-pane {
+      transition: transform 1.15s var(--ease-spring);
+      transform-origin: var(--w-origin, left);
+    }
+    #kh-preloader.open .room-left { transform: perspective(900px) rotateY(-104deg); }
+    #kh-preloader.open .room-right { transform: perspective(900px) rotateY(104deg); }
+    #kh-preloader.open .win-left { transform: perspective(700px) rotateY(-95deg); }
+    #kh-preloader.open .win-right { transform: perspective(700px) rotateY(95deg); }
+
+    /* Animated Logo */
+    .kh-halo { animation: khSpin 10s linear infinite; transform-origin: center; }
+    .kh-pillow { animation: khFloat 2.8s ease-in-out infinite; transform-origin: center; }
+    @keyframes khSpin { to { transform: rotate(360deg); } }
+    @keyframes khFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.06); }
+    }
+
+    /* Soft Silk Curtain View Transition */
+    #kh-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 9400;
+      pointer-events: none;
+      background: linear-gradient(125deg, #160426 0%, #7E22CE 45%, #E11D48 78%, #F59E0B 100%);
+      transform: translateY(-105%);
+      transition: transform 0.5s var(--ease-fluid);
+    }
+    #kh-curtain.active { transform: translateY(0%); }
+
+    .kh-view { display: none; }
+    .kh-view.active {
+      display: block;
+      animation: khViewIn 0.7s var(--ease-spring) forwards;
+    }
+    @keyframes khViewIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .kh-btn {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      line-height: 1.2;
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.28s ease, border-color 0.25s ease;
+    }
+    .kh-btn.flex-1 { flex: 1 1 0%; min-width: 0; }
+    aside .kh-btn.w-full { display: flex; width: 100%; }
+    .kh-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 30px -10px rgba(225, 29, 72, 0.45); }
+    .kh-btn:active { transform: scale(0.95); }
+
+    /* Unique soft-pill / arched social button shapes */
+    .soc-wa { border-radius: 999px 22px 999px 999px; background: linear-gradient(135deg, #059669, #10B981); color: #fff; border: 1px solid #FDE68A; }
+    .soc-tt { border-radius: 22px 999px 999px 999px; background: linear-gradient(135deg, #581C87, #9333EA); color: #fff; border: 1px solid #E9D5FF; }
+    .soc-ig { border-radius: 999px 999px 22px 999px; background: linear-gradient(135deg, #E11D48, #F59E0B, #9333EA); color: #fff; }
+    .soc-x  { border-radius: 999px 999px 999px 22px; background: linear-gradient(135deg, #160426, #BE123C); color: #FDE68A; border: 1px solid #FB7185; }
+
+    .kh-rev { opacity: 0; transform: translateY(36px) scale(0.975); transition: all 0.82s var(--ease-spring); }
+    .kh-rev.in { opacity: 1; transform: translateY(0) scale(1); }
+
+    .kh-card {
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      transition: transform 0.35s var(--ease-spring), border-color 0.25s ease, box-shadow 0.35s ease;
+    }
+    .kh-card:hover { transform: translateY(-6px); border-color: #FB7185; box-shadow: 0 24px 46px -14px rgba(147, 51, 234, 0.36); }
+    .kh-card img { transition: transform 0.75s var(--ease-fluid); }
+    .kh-card:hover img { transform: scale(1.06); }
+
+    .kh-scroll-cue { animation: khCue 1.8s ease-in-out infinite; }
+    @keyframes khCue {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    .kh-marquee { display: flex; width: max-content; animation: khRun 28s linear infinite; }
+    .kh-marquee:hover { animation-play-state: paused; }
+    @keyframes khRun { to { transform: translateX(-50%); } }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-crimson-500 selection:text-white">
+
+  <div id="kh-scroll-bar"></div>
+
+  <!-- AUTO-TRANSITIONING TRANSPARENT BACKGROUND (MATTRESSES & COMFY BEDS) -->
+  <div id="kh-bg-stage" aria-hidden="true">
+    <div class="kh-bg-slide active" style="background-image:url('https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1500&q=85')"></div>
+    <div class="kh-bg-slide" style="background-image:url('https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1500&q=85')"></div>
+    <div class="kh-bg-slide" style="background-image:url('https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=1500&q=85')"></div>
+    <div class="kh-bg-slide" style="background-image:url('https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1500&q=85')"></div>
+  </div>
+  <div id="kh-bg-veil" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       PRELOADER: COMFY BEDROOM OPENING + WINDOW BESIDE IT ZOOMING IN (NO BAR)
+       ===================================================================== -->
+  <div id="kh-preloader" aria-label="Entering Kimaro Home Quality Furniture">
+    <div class="relative w-full max-w-4xl mx-4 rounded-[2.2rem] border-2 border-crimson-400 bg-plum-950/90 p-5 sm:p-7 shadow-2xl overflow-hidden">
+      <div class="text-center mb-4">
+        <p class="font-display text-3xl sm:text-5xl tracking-wide text-champ-300">Kimaro Home Quality Furniture</p>
+      </div>
+
+      <div class="grid md:grid-cols-12 gap-4 items-stretch h-72 sm:h-80">
+        <!-- Comfy Bedroom Doors Opening -->
+        <div class="md:col-span-8 relative rounded-3xl border border-plum-400/50 bg-plum-900 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1200&q=85" alt="Comfy Mattress Suite" class="w-full h-full object-cover opacity-90"/>
+          <div class="absolute inset-0 flex">
+            <div class="room-door room-left flex-1 h-full bg-gradient-to-br from-plum-600 to-plum-950 border-r border-champ-300/60 flex items-center justify-end pr-3" style="--r-origin:left">
+              <span class="w-2 h-10 rounded-full bg-champ-300"></span>
+            </div>
+            <div class="room-door room-right flex-1 h-full bg-gradient-to-bl from-crimson-600 to-plum-950 border-l border-champ-300/60 flex items-center justify-start pl-3" style="--r-origin:right">
+              <span class="w-2 h-10 rounded-full bg-champ-300"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Window Beside Bedroom Opening -->
+        <div class="md:col-span-4 relative rounded-3xl border-2 border-champ-300/70 bg-gradient-to-b from-plum-500/40 to-crimson-500/30 overflow-hidden flex">
+          <div class="win-pane win-left flex-1 h-full bg-plum-950/90 border-r border-champ-300" style="--w-origin:left"></div>
+          <div class="win-pane win-right flex-1 h-full bg-plum-950/90 border-l border-champ-300" style="--w-origin:right"></div>
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <span class="px-3 py-1 rounded-full bg-plum-950/80 text-champ-300 text-[10px] font-extrabold uppercase tracking-[0.25em]">Rest Suite</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="kh-curtain"></div>
+
+  <!-- =====================================================================
+       HEADER
+       ===================================================================== -->
+  <header class="fixed top-4 inset-x-0 z-50 px-3 sm:px-6">
+    <nav class="max-w-7xl mx-auto kh-glass rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 shadow-2xl">
+      <button type="button" onclick="goKh('home')" class="kh-btn text-left">
+        <div id="kh-logo" class="relative w-11 h-11 flex items-center justify-center shrink-0">
+          <svg class="kh-halo absolute inset-0 w-full h-full" viewBox="0 0 52 52" fill="none">
+            <circle cx="26" cy="26" r="23" stroke="#FB7185" stroke-width="2" stroke-dasharray="7 7"/>
+          </svg>
+          <div class="kh-pillow w-8 h-8 rounded-2xl bg-gradient-to-tr from-plum-600 via-crimson-500 to-champ-300 text-white font-display font-bold text-xl flex items-center justify-center">K</div>
+        </div>
+        <div class="leading-tight">
+          <span class="font-display text-xl sm:text-2xl font-bold block">KIMARO <span class="plum-red-text">HOME</span></span>
+          <span class="text-[9px] font-bold uppercase tracking-[0.24em] text-crimson-400 block">Mattress Studio</span>
+        </div>
+      </button>
+
+      <div class="hidden lg:flex items-center gap-5 text-xs font-bold uppercase tracking-widest">
+        <button type="button" onclick="goKh('home')" data-kh="n_home" class="hover:text-crimson-400">Home</button>
+        <button type="button" onclick="goKh('gallery')" data-kh="n_gal" class="hover:text-crimson-400">Gallery</button>
+        <button type="button" onclick="goKh('testimonials')" data-kh="n_test" class="hover:text-crimson-400">Testimonials</button>
+        <button type="button" onclick="goKh('about')" data-kh="n_about" class="hover:text-crimson-400">About</button>
+        <button type="button" onclick="goKh('contact')" data-kh="n_contact" class="hover:text-crimson-400">Contacts</button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="kh-lang" type="button" class="kh-btn px-3 py-1.5 rounded-full bg-plum-600 text-champ-300 border border-crimson-400/50 text-xs font-extrabold">EN</button>
+        <button id="kh-theme" type="button" aria-label="Theme" class="kh-btn p-2 rounded-full kh-glass text-champ-300">
+          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button id="kh-bag-btn" type="button" class="kh-btn px-3 py-1.5 rounded-full bg-crimson-500 text-white text-xs font-extrabold">
+          <span>🛏</span><span id="kh-bag-count">0</span>
+        </button>
+        <button id="kh-ham-open" type="button" aria-label="Menu" class="kh-btn p-2 rounded-full bg-gradient-to-tr from-plum-600 to-crimson-500 text-white font-extrabold">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- HAMBURGER DRAWER -->
+  <div id="kh-ham-ov" class="fixed inset-0 z-[90] hidden bg-black/75 backdrop-blur-sm"></div>
+  <aside id="kh-ham-drawer" class="fixed top-0 right-0 bottom-0 z-[95] w-80 max-w-[88vw] bg-purple-50 dark:bg-plum-950 border-l-2 border-crimson-400 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-crimson-400/30 flex items-center justify-between">
+      <div>
+        <p class="font-display text-2xl font-bold">KIMARO <span class="text-crimson-400">HOME</span></p>
+        <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-champ-300">Navigation</p>
+      </div>
+      <button id="kh-ham-close" type="button" class="kh-btn w-9 h-9 rounded-full bg-crimson-500 text-white font-extrabold">✕</button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-5 space-y-2.5">
+      <button type="button" onclick="goKh('home');closeKhH()" class="kh-btn w-full justify-between px-4 py-3 rounded-2xl bg-plum-600 text-white font-syne font-bold"><span data-kh="n_home">Home</span><span>⌂</span></button>
+      <button type="button" onclick="goKh('gallery');closeKhH()" class="kh-btn w-full justify-between px-4 py-3 rounded-2xl kh-glass font-syne font-bold"><span data-kh="n_gal">Gallery</span><span>→</span></button>
+      <button type="button" onclick="goKh('testimonials');closeKhH()" class="kh-btn w-full justify-between px-4 py-3 rounded-2xl kh-glass font-syne font-bold"><span data-kh="n_test">Testimonials</span><span>→</span></button>
+      <button type="button" onclick="goKh('about');closeKhH()" class="kh-btn w-full justify-between px-4 py-3 rounded-2xl kh-glass font-syne font-bold"><span data-kh="n_about">About</span><span>→</span></button>
+      <button type="button" onclick="goKh('contact');closeKhH()" class="kh-btn w-full justify-between px-4 py-3 rounded-2xl kh-glass font-syne font-bold"><span data-kh="n_contact">Contacts</span><span>→</span></button>
+      <div class="pt-4 grid grid-cols-2 gap-2">
+        <button type="button" onclick="toggleKhLang()" class="kh-btn py-2.5 rounded-2xl bg-plum-500/15 border border-plum-400 text-xs font-extrabold" data-kh="sw_lang">EN / Kiswahili</button>
+        <button type="button" onclick="toggleKhTheme()" class="kh-btn py-2.5 rounded-2xl kh-glass text-xs font-extrabold" data-kh="sw_theme">Dark / Light</button>
+      </div>
+    </div>
+    <div class="p-4 border-t border-crimson-400/30 grid grid-cols-2 gap-2">
+      <button type="button" onclick="waKh(KH[lang].wa_hi)" class="kh-btn soc-wa py-2.5 text-xs font-extrabold">WhatsApp</button>
+      <a id="kd-tt" href="#contact" target="_blank" class="kh-btn soc-tt py-2.5 text-xs font-extrabold">TikTok</a>
+      <a id="kd-ig" href="#contact" target="_blank" class="kh-btn soc-ig py-2.5 text-xs font-extrabold">Instagram</a>
+      <a id="kd-x" href="#contact" target="_blank" class="kh-btn soc-x py-2.5 text-xs font-extrabold">X</a>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       VIEWS
+       ===================================================================== -->
+  <main class="min-h-screen w-full overflow-x-clip">
+
+    <!-- ================= HOME (EDITORIAL SPLIT + LONG SCROLL) ================= -->
+    <div id="view-home" class="kh-view active">
+      <section class="pt-28 pb-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-6 kh-glass rounded-[2.4rem] p-7 sm:p-11 space-y-6">
+              <span class="inline-block px-4 py-1 rounded-full bg-crimson-500/20 text-crimson-300 border border-crimson-400/60 text-xs font-extrabold uppercase tracking-widest" data-kh="hero_badge">🛏 Purple • Crimson • Champagne</span>
+              <h1 class="font-display text-6xl sm:text-8xl font-bold leading-[0.92]">
+                Kimaro Home <span class="plum-red-text">Quality Furniture</span>
+              </h1>
+              <p class="text-base sm:text-lg opacity-90" data-kh="hero_sub">Orthopedic pocket-spring mattresses, plush memory-foam layers, and comfy upholstered beds crafted for deep sleep.</p>
+              <div class="flex flex-wrap gap-3">
+                <a href="#kh-catalog" class="kh-btn px-7 py-3.5 rounded-full bg-gradient-to-r from-plum-500 to-crimson-500 text-white font-extrabold text-sm" data-kh="hero_cta">Explore Mattresses ↓</a>
+                <button type="button" onclick="goKh('gallery')" class="kh-btn px-6 py-3.5 rounded-full bg-champ-300 text-plum-950 font-extrabold text-sm" data-kh="hero_gal">Gallery →</button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="waKh(KH[lang].wa_hi)" class="kh-btn soc-wa px-5 py-2 text-xs font-extrabold">WhatsApp</button>
+                <a id="kh-tt" href="#contact" target="_blank" class="kh-btn soc-tt px-5 py-2 text-xs font-extrabold">TikTok</a>
+                <a id="kh-ig" href="#contact" target="_blank" class="kh-btn soc-ig px-5 py-2 text-xs font-extrabold">Instagram</a>
+                <a id="kh-x" href="#contact" target="_blank" class="kh-btn soc-x px-5 py-2 text-xs font-extrabold">X</a>
+              </div>
+              <a href="#kh-catalog" class="inline-flex items-center gap-3 pt-1 text-xs font-bold uppercase tracking-[0.24em] text-champ-300">
+                <span class="w-9 h-9 rounded-full border-2 border-crimson-400 flex items-center justify-center kh-scroll-cue">↓</span>
+                <span data-kh="scroll_cue">Scroll Down Collection</span>
+              </a>
+            </div>
+
+            <div class="lg:col-span-6 grid grid-cols-2 gap-4 w-full min-w-0">
+              <div class="kh-card col-span-2 h-64 sm:h-72 rounded-[2.2rem] border-2 border-plum-400/70 cursor-pointer" onclick="goKh('gallery')">
+                <img src="https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1150&q=85" alt="Comfy Bed With Plush Mattress" class="w-full h-full object-cover"/>
+              </div>
+              <div class="kh-card h-44 rounded-[1.8rem] border-2 border-crimson-400/70 cursor-pointer" onclick="goKh('gallery')">
+                <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=850&q=85" alt="Luxury Mattress Suite" class="w-full h-full object-cover"/>
+              </div>
+              <div class="kh-card h-44 rounded-[1.8rem] border-2 border-champ-300/70 cursor-pointer" onclick="goKh('gallery')">
+                <img src="https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=850&q=85" alt="Soft Linen Bed" class="w-full h-full object-cover"/>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MARQUEE -->
+      <div class="bg-gradient-to-r from-plum-600 via-crimson-500 to-champ-400 text-white py-2.5 overflow-hidden font-syne font-bold text-xs tracking-[0.22em] uppercase">
+        <div class="kh-marquee flex gap-10">
+          <span>🛏 Orthopedic Pocket Coils</span><span>🛏 Cool Gel Memory Foam</span><span>🛏 Upholstered Queen & King Beds</span><span>🛏 Breathable Quilted Tops</span><span>🛏 Zero Partner Roll</span>
+          <span>🛏 Orthopedic Pocket Coils</span><span>🛏 Cool Gel Memory Foam</span><span>🛏 Upholstered Queen & King Beds</span><span>🛏 Breathable Quilted Tops</span><span>🛏 Zero Partner Roll</span>
+        </div>
+      </div>
+
+      <!-- LONG SCROLL MATTRESS & BED CATALOG -->
+      <section id="kh-catalog" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10 kh-rev">
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-[0.25em] text-crimson-400" data-kh="cat_ey">Sleep Collection</p>
+              <h2 class="font-display text-5xl sm:text-6xl font-bold mt-1" data-kh="cat_t">Mattresses & Beds</h2>
+            </div>
+            <div id="kh-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          </div>
+          <div id="kh-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </div>
+      </section>
+
+      <!-- LONG SCROLL COMFORT PILLARS -->
+      <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-6 kh-rev">
+          <div class="kh-glass p-7 rounded-3xl space-y-2"><p class="font-syne text-2xl font-bold text-plum-400">Spine Alignment</p><p class="text-sm opacity-90">Zoned support cores relieve lower-back pressure all night.</p></div>
+          <div class="kh-glass p-7 rounded-3xl space-y-2"><p class="font-syne text-2xl font-bold text-crimson-400">Cloud Quilting</p><p class="text-sm opacity-90">Deep pillow-top layers with airy knit fabric for cool rest.</p></div>
+          <div class="kh-glass p-7 rounded-3xl space-y-2"><p class="font-syne text-2xl font-bold text-champ-300">Solid Bed Frames</p><p class="text-sm opacity-90">Reinforced slats and padded headboards built for years.</p></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED GALLERY ================= -->
+    <div id="view-gallery" class="kh-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 kh-glass p-4 rounded-2xl">
+            <button type="button" onclick="goKh('home')" class="kh-btn px-5 py-2.5 rounded-full bg-gradient-to-r from-plum-500 to-crimson-500 text-white text-xs font-extrabold">← Return Home</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="goKh('testimonials')" class="kh-btn px-4 py-2 rounded-full kh-glass text-xs font-bold">Testimonials →</button>
+              <button type="button" onclick="goKh('about')" class="kh-btn px-4 py-2 rounded-full kh-glass text-xs font-bold">About →</button>
+              <button type="button" onclick="goKh('contact')" class="kh-btn px-4 py-2 rounded-full bg-champ-300 text-plum-950 text-xs font-bold">Contacts →</button>
+            </div>
+          </div>
+          <h2 class="font-display text-5xl sm:text-7xl font-bold" data-kh="n_gal">Mattress & Bed Gallery</h2>
+          <div id="kh-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED TESTIMONIALS ================= -->
+    <div id="view-testimonials" class="kh-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 kh-glass p-4 rounded-2xl">
+            <button type="button" onclick="goKh('home')" class="kh-btn px-5 py-2.5 rounded-full bg-gradient-to-r from-plum-500 to-crimson-500 text-white text-xs font-extrabold">← Return Home</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="goKh('gallery')" class="kh-btn px-4 py-2 rounded-full kh-glass text-xs font-bold">Gallery →</button>
+              <button type="button" onclick="goKh('about')" class="kh-btn px-4 py-2 rounded-full kh-glass text-xs font-bold">About →</button>
+              <button type="button" onclick="goKh('contact')" class="kh-btn px-4 py-2 rounded-full bg-champ-300 text-plum-950 text-xs font-bold">Contacts →</button>
+            </div>
+          </div>
+          <h2 class="font-display text-5xl sm:text-7xl font-bold" data-kh="n_test">Testimonials</h2>
+          <div id="kh-test-grid" class="grid md:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED ABOUT ================= -->
+    <div id="view-about" class="kh-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 kh-glass p-4 rounded-2xl">
+            <button type="button" onclick="goKh('home')" class="kh-btn px-5 py-2.5 rounded-full bg-gradient-to-r from-plum-500 to-crimson-500 text-white text-xs font-extrabold">← Return Home</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="goKh('gallery')" class="kh-btn px-4 py-2 rounded-full kh-glass text-xs font-bold">Gallery →</button>
+              <button type="button" onclick="goKh('contact')" class="kh-btn px-4 py-2 rounded-full bg-champ-300 text-plum-950 text-xs font-bold">Contacts →</button>
+            </div>
+          </div>
+          <div class="kh-glass rounded-[2.2rem] p-8 sm:p-12 space-y-6">
+            <h2 class="font-display text-5xl sm:text-7xl font-bold">About <span class="plum-red-text">Kimaro Home</span></h2>
+            <p class="text-base opacity-90 leading-relaxed" data-kh="about_p">Kimaro Home Quality Furniture specializes in supportive mattresses and plush bed sets engineered for deep, restorative sleep.</p>
+            <div class="grid sm:grid-cols-3 gap-4 pt-2">
+              <div class="p-6 rounded-2xl bg-plum-600/20 border border-plum-400/50"><p class="font-syne text-2xl font-bold text-plum-300">Ortho Core</p><p class="text-xs font-bold mt-1">Firm & Plush Zones</p></div>
+              <div class="p-6 rounded-2xl bg-crimson-500/20 border border-crimson-400/50"><p class="font-syne text-2xl font-bold text-crimson-300">Velvet Beds</p><p class="text-xs font-bold mt-1">Tailored Headboards</p></div>
+              <div class="p-6 rounded-2xl bg-champ-400/20 border border-champ-300/50"><p class="font-syne text-2xl font-bold text-champ-300">Direct Care</p><p class="text-xs font-bold mt-1">WhatsApp Sizing</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED CONTACTS ================= -->
+    <div id="view-contact" class="kh-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 kh-glass p-4 rounded-2xl">
+            <button type="button" onclick="goKh('home')" class="kh-btn px-5 py-2.5 rounded-full bg-gradient-to-r from-plum-500 to-crimson-500 text-white text-xs font-extrabold">← Return Home</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="goKh('gallery')" class="kh-btn px-4 py-2 rounded-full kh-glass text-xs font-bold">Gallery →</button>
+              <button type="button" onclick="goKh('about')" class="kh-btn px-4 py-2 rounded-full kh-glass text-xs font-bold">About →</button>
+            </div>
+          </div>
+          <div class="kh-glass rounded-[2.2rem] p-8 sm:p-12 text-center space-y-6">
+            <h2 class="font-display text-5xl sm:text-6xl font-bold" data-kh="n_contact">Contact Kimaro Home</h2>
+            <p class="opacity-85 max-w-xl mx-auto">Reach out on WhatsApp, TikTok, Instagram, or X for mattress sizing, custom bed frames, and delivery.</p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button type="button" onclick="waKh(KH[lang].wa_hi)" class="kh-btn soc-wa px-7 py-4 font-extrabold text-sm">WhatsApp</button>
+              <a id="kc-tt" href="#contact" target="_blank" class="kh-btn soc-tt px-7 py-4 font-extrabold text-sm">TikTok</a>
+              <a id="kc-ig" href="#contact" target="_blank" class="kh-btn soc-ig px-7 py-4 font-extrabold text-sm">Instagram</a>
+              <a id="kc-x" href="#contact" target="_blank" class="kh-btn soc-x px-7 py-4 font-extrabold text-sm">X</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-plum-950 text-purple-50 border-t-2 border-crimson-400 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div>
+        <p class="font-display text-3xl font-bold">KIMARO <span class="text-crimson-400">HOME</span></p>
+        <p class="text-xs text-champ-300 mt-1">Shiny Purple • Crimson • Comfy Mattresses</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="waKh(KH[lang].wa_hi)" class="kh-btn soc-wa px-4 py-2 text-xs font-extrabold">WhatsApp</button>
+        <a id="kf-tt" href="#contact" target="_blank" class="kh-btn soc-tt px-4 py-2 text-xs font-extrabold">TikTok</a>
+        <a id="kf-ig" href="#contact" target="_blank" class="kh-btn soc-ig px-4 py-2 text-xs font-extrabold">Instagram</a>
+        <a id="kf-x" href="#contact" target="_blank" class="kh-btn soc-x px-4 py-2 text-xs font-extrabold">X</a>
+      </div>
+      <p class="text-xs opacity-75">© <span id="kh-yr"></span> Kimaro Home Quality Furniture</p>
+    </div>
+  </footer>
+
+  <!-- BAG DRAWER -->
+  <div id="kh-bag-ov" class="fixed inset-0 z-[110] hidden bg-black/75 backdrop-blur-sm"></div>
+  <aside id="kh-bag-drawer" class="fixed top-0 right-0 bottom-0 z-[120] w-full max-w-md bg-purple-50 dark:bg-plum-950 border-l-2 border-crimson-400 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-crimson-400/30 flex items-center justify-between">
+      <h3 class="font-syne font-bold text-xl uppercase" data-kh="bag_t">Sleep Bag</h3>
+      <button id="kh-bag-close" type="button" class="kh-btn w-9 h-9 rounded-full bg-crimson-500 text-white font-extrabold">✕</button>
+    </div>
+    <div id="kh-bag-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+    <div class="p-5 border-t border-crimson-400/30 space-y-3">
+      <div class="flex justify-between font-syne font-bold text-lg">
+        <span data-kh="total">Total</span><span id="kh-bag-total" class="text-champ-300">TSh 0</span>
+      </div>
+      <button id="kh-bag-wa" type="button" class="kh-btn soc-wa w-full py-3.5 font-extrabold text-sm" data-kh="checkout">Order on WhatsApp</button>
+    </div>
+  </aside>
+
+  <div id="kh-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[160] px-5 py-3 rounded-full bg-plum-600 text-champ-300 border border-crimson-400 font-extrabold text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4"></div>
+
+  <script>
+    const KH_CONFIG = {
+      name: "Kimaro Home Quality Furniture",
+      logoUrl: "",
+      whatsapp: "255700000000",
+      currency: "TSh",
+      socials: {
+        tiktok: "https://tiktok.com/@kimarohomefurniture",
+        instagram: "https://instagram.com/kimarohomefurniture",
+        x: "https://x.com/kimarohome"
+      }
+    };
+
+    const KH_FALLBACKS = [
+      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=80"
+    ];
+    const KH_SVG_FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><rect width="800" height="600" fill="#160426"/><rect x="290" y="160" width="220" height="220" rx="52" fill="#9333EA" stroke="#FB7185" stroke-width="6"/><text x="400" y="308" text-anchor="middle" fill="#FDE68A" font-family="sans-serif" font-size="112" font-weight="800">K</text></svg>');
+
+    document.addEventListener("error", (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== "IMG") return;
+      const step = Number(img.dataset.khFb || 0);
+      if (step < KH_FALLBACKS.length) {
+        img.dataset.khFb = String(step + 1);
+        img.src = KH_FALLBACKS[step];
+      } else if (img.src !== KH_SVG_FALLBACK) {
+        img.src = KH_SVG_FALLBACK;
+      }
+    }, true);
+
+    const ITEMS = [
+      { id: 1, cat: "Orthopedic", price: 480000, name: { en: "Royal Ortho Pocket Mattress", sw: "Godoro la Mifupa la Kifalme" }, img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=85" },
+      { id: 2, cat: "Memory Foam", price: 540000, name: { en: "Gel Cloud Memory Mattress", sw: "Godoro la Povu Lainishi" }, img: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=85" },
+      { id: 3, cat: "Beds + Sets", price: 920000, name: { en: "Velvet Wing Bed + Mattress", sw: "Kitanda cha Velvet + Godoro" }, img: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=900&q=85" },
+      { id: 4, cat: "Orthopedic", price: 390000, name: { en: "High-Density Spine Mattress", sw: "Godoro Imara la Mgongo" }, img: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=900&q=85" },
+      { id: 5, cat: "Beds + Sets", price: 1150000, name: { en: "King Suite Plush Bed Set", sw: "Seti ya Kitanda cha King" }, img: "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=900&q=85" },
+      { id: 6, cat: "Memory Foam", price: 610000, name: { en: "Quilted Pillow-Top Mattress", sw: "Godoro la Pillow-Top" }, img: "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=900&q=85" },
+      { id: 7, cat: "Beds + Sets", price: 780000, name: { en: "Tufted Linen Bed + Foam", sw: "Kitanda cha Kitani + Godoro" }, img: "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=900&q=85" },
+      { id: 8, cat: "Orthopedic", price: 430000, name: { en: "Dual-Firmness Spring Slab", sw: "Godoro la Springi Mbili" }, img: "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=900&q=85" }
+    ];
+
+    const KH_GALLERY = [
+      { title: "Queen Cloud Setup", img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=950&q=85" },
+      { title: "Plush Foam Layering", img: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=950&q=85" },
+      { title: "Sanctuary Bed Frame", img: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=950&q=85" },
+      { title: "Calm Master Bedroom", img: "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=950&q=85" },
+      { title: "King Linen Comfort", img: "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=950&q=85" },
+      { title: "Hotel-Grade Cushion", img: "https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=950&q=85" }
+    ];
+
+    const KH_REVIEWS = [
+      { name: "Amina K. — Mikocheni", quote: "Our back pain disappeared within a week of switching to Kimaro's ortho mattress.", img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=700&q=80" },
+      { name: "Daniel R. — Sinza", quote: "Thick, breathable, and zero bouncing when my partner turns.", img: "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=700&q=80" },
+      { name: "Fatma H. — Mbezi", quote: "The bed frame and plush mattress arrived spotless and easy to assemble.", img: "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=700&q=80" }
+    ];
+
+    const KH = {
+      en: {
+        n_home: "Home", n_gal: "Gallery", n_test: "Testimonials", n_about: "About", n_contact: "Contacts",
+        sw_lang: "EN / Kiswahili", sw_theme: "Dark / Light",
+        hero_badge: "🛏 Purple • Crimson • Champagne",
+        hero_sub: "Orthopedic pocket-spring mattresses, plush memory-foam layers, and comfy upholstered beds crafted for deep sleep.",
+        hero_cta: "Explore Mattresses ↓", hero_gal: "Gallery →", scroll_cue: "Scroll Down Collection",
+        cat_ey: "Sleep Collection", cat_t: "Mattresses & Beds",
+        about_p: "Kimaro Home Quality Furniture specializes in supportive mattresses and plush bed sets engineered for deep, restorative sleep.",
+        bag_t: "Sleep Bag", total: "Total", checkout: "Order on WhatsApp", empty: "Your sleep bag is empty.", add: "+ Add to Bag",
+        wa_hi: "Habari Kimaro Home Quality Furniture! I would like to inquire about mattresses."
+      },
+      sw: {
+        n_home: "Nyumbani", n_gal: "Picha", n_test: "Maoni", n_about: "Kuhusu Sisi", n_contact: "Mawasiliano",
+        sw_lang: "Badili Kiingereza", sw_theme: "Giza / Mwanga",
+        hero_badge: "🛏 Zambarau • Nyekundu • Dhahabu",
+        hero_sub: "Magodoro bora ya mifupa, povu laini na vitanda vyenye starehe kwa usingizi mzito.",
+        hero_cta: "Angalia Magodoro ↓", hero_gal: "Picha →", scroll_cue: "Shuka Kuona Bidhaa",
+        cat_ey: "Bidhaa za Usingizi", cat_t: "Magodoro na Vitanda",
+        about_p: "Kimaro Home Quality Furniture inatoa magodoro imara na seti za vitanda vya kisasa kwa bei nafuu.",
+        bag_t: "Kikapu Chako", total: "Jumla", checkout: "Agiza WhatsApp", empty: "Hujachagua godoro bado.", add: "+ Ongeza",
+        wa_hi: "Habari Kimaro Home Quality Furniture! Nahitaji maelezo ya magodoro."
+      }
+    };
+
+    let lang = "en", view = "home", cat = "All", bag = [], bgIdx = 0;
+
+    setInterval(() => {
+      const slides = document.querySelectorAll(".kh-bg-slide");
+      if (!slides.length) return;
+      slides[bgIdx].classList.remove("active");
+      bgIdx = (bgIdx + 1) % slides.length;
+      slides[bgIdx].classList.add("active");
+    }, 5400);
+
+    window.addEventListener("scroll", () => {
+      const d = document.documentElement;
+      const pct = (d.scrollTop / (d.scrollHeight - d.clientHeight || 1)) * 100;
+      document.getElementById("kh-scroll-bar").style.width = `${pct}%`;
+      const y = Math.round(d.scrollTop * 0.24);
+      const x = Math.sin(d.scrollTop * 0.002) * 16;
+      document.querySelectorAll(".kh-bg-slide").forEach(s => {
+        s.style.setProperty("--kh-y", `${-y}px`);
+        s.style.transform = `translate3d(${x.toFixed(1)}px, ${-y}px, 0) scale(1.1)`;
+      });
+    });
+
+    window.addEventListener("load", () => {
+      document.getElementById("kh-yr").textContent = new Date().getFullYear();
+      if (KH_CONFIG.logoUrl) document.getElementById("kh-logo").innerHTML = `<img src="${KH_CONFIG.logoUrl}" class="w-9 h-9 rounded-full object-cover"/>`;
+      ["kd-tt","kh-tt","kc-tt","kf-tt"].forEach(id => { const el=document.getElementById(id); if(el) el.href=KH_CONFIG.socials.tiktok; });
+      ["kd-ig","kh-ig","kc-ig","kf-ig"].forEach(id => { const el=document.getElementById(id); if(el) el.href=KH_CONFIG.socials.instagram; });
+      ["kd-x","kh-x","kc-x","kf-x"].forEach(id => { const el=document.getElementById(id); if(el) el.href=KH_CONFIG.socials.x; });
+
+      const pre = document.getElementById("kh-preloader");
+      setTimeout(() => pre.classList.add("open"), 950);
+      setTimeout(() => pre.classList.add("zoom-out"), 1950);
+      setTimeout(() => pre.classList.add("done"), 2700);
+      applyKh(); renderGallery(); renderReviews(); obsKh();
+    });
+
+    function obsKh() {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
+      document.querySelectorAll(".kh-rev").forEach(el => io.observe(el));
+    }
+
+    function goKh(next) {
+      if (next === view) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      const c = document.getElementById("kh-curtain");
+      c.classList.add("active");
+      setTimeout(() => {
+        document.querySelectorAll(".kh-view").forEach(v => v.classList.remove("active"));
+        document.getElementById("view-" + next)?.classList.add("active");
+        view = next;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        c.classList.remove("active");
+        setTimeout(obsKh, 120);
+      }, 460);
+    }
+
+    const khh = document.getElementById("kh-ham-drawer"), khho = document.getElementById("kh-ham-ov");
+    function closeKhH() { khh.classList.add("translate-x-full"); khho.classList.add("hidden"); }
+    document.getElementById("kh-ham-open").addEventListener("click", () => { khho.classList.remove("hidden"); khh.classList.remove("translate-x-full"); });
+    document.getElementById("kh-ham-close").addEventListener("click", closeKhH);
+    khho.addEventListener("click", closeKhH);
+
+    function applyKh() {
+      document.documentElement.lang = lang;
+      document.getElementById("kh-lang").textContent = lang.toUpperCase();
+      document.querySelectorAll("[data-kh]").forEach(el => { const k = el.getAttribute("data-kh"); if (KH[lang][k]) el.textContent = KH[lang][k]; });
+      renderFilters(); renderItems(); renderBag();
+    }
+    function toggleKhLang() { lang = lang === "en" ? "sw" : "en"; applyKh(); khToast(lang === "sw" ? "Kiswahili" : "English"); }
+    function toggleKhTheme() { document.documentElement.classList.toggle("dark"); }
+    document.getElementById("kh-lang").addEventListener("click", toggleKhLang);
+    document.getElementById("kh-theme").addEventListener("click", toggleKhTheme);
+
+    function renderFilters() {
+      const cats = ["All", "Orthopedic", "Memory Foam", "Beds + Sets"];
+      document.getElementById("kh-filters").innerHTML = cats.map(c =>
+        `<button type="button" onclick="setKhCat('${c}')" class="kh-btn px-4 py-2 rounded-full text-xs font-extrabold border ${cat===c ? 'bg-crimson-500 text-white border-champ-300' : 'kh-glass'}">${c}</button>`
+      ).join("");
+    }
+    function setKhCat(c) { cat = c; renderFilters(); renderItems(); }
+
+    function renderItems() {
+      const list = ITEMS.filter(x => cat === "All" || x.cat === cat);
+      document.getElementById("kh-grid").innerHTML = list.map(it => `
+        <article class="kh-card kh-glass rounded-3xl flex flex-col">
+          <div class="relative aspect-[4/3] overflow-hidden bg-plum-950">
+            <img src="${it.img}" alt="${it.name[lang]}" loading="lazy" class="w-full h-full object-cover"/>
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-plum-950/85 text-champ-300 border border-crimson-400/50 text-[10px] font-extrabold uppercase">${it.cat}</span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-syne font-bold text-base">${it.name[lang]}</h3>
+              <p class="font-extrabold text-crimson-400 dark:text-champ-300 mt-1">${KH_CONFIG.currency} ${it.price.toLocaleString()}</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="addKhBag(${it.id})" class="kh-btn flex-1 py-2.5 rounded-full bg-plum-600 text-white border border-champ-300/40 font-extrabold text-xs">${KH[lang].add}</button>
+              <button type="button" onclick="waKh('Habari Kimaro Home! ${it.name.en}')" class="kh-btn soc-wa px-4 font-extrabold text-xs">WA</button>
+            </div>
+          </div>
+        </article>`).join("");
+    }
+
+    function renderGallery() {
+      document.getElementById("kh-gallery-grid").innerHTML = KH_GALLERY.map(g => `
+        <div class="kh-card relative h-80 rounded-3xl border-2 border-plum-400/50 cursor-pointer" onclick="waKh('Habari Kimaro Home! ${g.title}')">
+          <img src="${g.img}" alt="${g.title}" loading="lazy" class="w-full h-full object-cover"/>
+          <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-plum-950/95 to-transparent text-white">
+            <p class="font-syne font-bold text-base text-champ-300">${g.title}</p>
+          </div>
+        </div>`).join("");
+    }
+
+    function renderReviews() {
+      document.getElementById("kh-test-grid").innerHTML = KH_REVIEWS.map(r => `
+        <div class="kh-card kh-glass rounded-3xl flex flex-col">
+          <img src="${r.img}" alt="${r.name}" loading="lazy" class="w-full h-48 object-cover"/>
+          <div class="p-6 space-y-2">
+            <p class="text-champ-300 text-sm">★★★★★</p>
+            <p class="text-sm opacity-90">"${r.quote}"</p>
+            <p class="font-syne font-bold text-xs text-crimson-400 dark:text-champ-300">— ${r.name}</p>
+          </div>
+        </div>`).join("");
+    }
+
+    function addKhBag(id) {
+      const it = ITEMS.find(x => x.id === id), ex = bag.find(x => x.id === id);
+      if (ex) ex.qty++; else bag.push({ ...it, qty: 1 });
+      renderBag(); khToast(`🛏 ${it.name[lang]}`);
+    }
+    function chKhQty(id, d) {
+      const it = bag.find(x => x.id === id); if (!it) return;
+      it.qty += d; if (it.qty <= 0) bag = bag.filter(x => x.id !== id);
+      renderBag();
+    }
+    function renderBag() {
+      document.getElementById("kh-bag-count").textContent = bag.reduce((s, x) => s + x.qty, 0);
+      document.getElementById("kh-bag-total").textContent = `${KH_CONFIG.currency} ${bag.reduce((s, x) => s + x.price * x.qty, 0).toLocaleString()}`;
+      const el = document.getElementById("kh-bag-list");
+      if (!bag.length) { el.innerHTML = `<p class="text-center py-10 opacity-70 text-sm">${KH[lang].empty}</p>`; return; }
+      el.innerHTML = bag.map(i => `
+        <div class="kh-glass rounded-2xl p-3 flex gap-3 items-center">
+          <img src="${i.img}" class="w-16 h-16 object-cover rounded-xl"/>
+          <div class="flex-1 min-w-0">
+            <p class="font-syne font-bold text-xs truncate">${i.name[lang]}</p>
+            <p class="text-xs font-extrabold text-champ-300">${KH_CONFIG.currency} ${i.price.toLocaleString()}</p>
+            <div class="flex items-center gap-2 mt-1">
+              <button type="button" onclick="chKhQty(${i.id},-1)" class="w-6 h-6 rounded-full border border-crimson-400 text-xs font-bold">−</button>
+              <span class="text-xs font-bold">${i.qty}</span>
+              <button type="button" onclick="chKhQty(${i.id},1)" class="w-6 h-6 rounded-full bg-crimson-500 text-white text-xs font-bold">+</button>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+    const bd = document.getElementById("kh-bag-drawer"), bo = document.getElementById("kh-bag-ov");
+    document.getElementById("kh-bag-btn").addEventListener("click", () => { bo.classList.remove("hidden"); bd.classList.remove("translate-x-full"); });
+    document.getElementById("kh-bag-close").addEventListener("click", () => { bo.classList.add("hidden"); bd.classList.add("translate-x-full"); });
+    bo.addEventListener("click", () => { bo.classList.add("hidden"); bd.classList.add("translate-x-full"); });
+    document.getElementById("kh-bag-wa").addEventListener("click", () => {
+      if (!bag.length) return khToast(KH[lang].empty);
+      const lines = bag.map(i => `• ${i.name[lang]} x${i.qty} = ${KH_CONFIG.currency} ${(i.price*i.qty).toLocaleString()}`).join("\n");
+      waKh(`Habari ${KH_CONFIG.name}!\n\n${lines}`);
+    });
+
+    function waKh(msg) { window.open(`https://wa.me/${KH_CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer"); }
+    function khToast(msg) {
+      const t = document.getElementById("kh-toast");
+      t.textContent = msg; t.classList.remove("opacity-0","translate-y-4"); t.classList.add("opacity-100","translate-y-0");
+      clearTimeout(window.__kht); window.__kht = setTimeout(() => { t.classList.add("opacity-0","translate-y-4"); t.classList.remove("opacity-100","translate-y-0"); }, 2100);
+    }
+  </script>
+</body>
+</html>
